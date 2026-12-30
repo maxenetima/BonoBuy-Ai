@@ -48,7 +48,7 @@ const AppContent: React.FC = () => {
   }
 
   const renderPage = () => {
-    switch (activeRoute) {
+    switch (activeRoute) {`r`n        case "admin":`r`n          return <AdminDashboard />;
       case "executive-dashboard":
         return <ExecutiveDashboardPage />;
       case "ai-fraud-detection":
@@ -100,3 +100,5 @@ export const App: React.FC = () => (
 );
 
 export default App;
+
+
