@@ -8,6 +8,8 @@ interface Props {
   onSelect: (route: RouteId) => void;
   collapsed: boolean;
   onToggleCollapse: () => void;
+  onOpenAdmin?: () => void;
+  adminActive?: boolean;
 }
 
 const GROUPS: NavGroup[] = [
@@ -24,6 +26,8 @@ export const Sidebar: React.FC<Props> = ({
   onSelect,
   collapsed,
   onToggleCollapse,
+  onOpenAdmin,
+  adminActive = false,
 }) => {
   return (
     <aside
@@ -101,7 +105,7 @@ export const Sidebar: React.FC<Props> = ({
                 </div>
               )}
               {items.map((item) => {
-                const active = item.id === activeRoute;
+                const active = !adminActive && item.id === activeRoute;
                 return (
                   <button
                     key={item.id}
@@ -136,6 +140,51 @@ export const Sidebar: React.FC<Props> = ({
             </div>
           );
         })}
+
+        {onOpenAdmin && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+            {!collapsed && (
+              <div
+                style={{
+                  fontSize: 10,
+                  fontWeight: 700,
+                  letterSpacing: "0.08em",
+                  color: "var(--text-secondary)",
+                  padding: "0 8px",
+                }}
+              >
+                ADMIN
+              </div>
+            )}
+            <button
+              type="button"
+              title="System Admin Dashboard"
+              onClick={onOpenAdmin}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 8,
+                padding: "8px 10px",
+                borderRadius: 8,
+                border: adminActive
+                  ? "1px solid rgba(53,197,255,0.55)"
+                  : "1px solid rgba(128,101,255,0.3)",
+                background: adminActive ? "rgba(53,197,255,0.16)" : "rgba(128,101,255,0.08)",
+                color: adminActive ? "var(--text-primary)" : "#C4B5FD",
+                cursor: "pointer",
+                textAlign: "left",
+                fontSize: 13,
+                fontWeight: 600,
+              }}
+            >
+              <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                {collapsed ? "AD" : "Admin"}
+              </span>
+              {!collapsed && <StatusBadge label="SYS" tone="warning" />}
+            </button>
+          </div>
+        )}
       </nav>
 
       {!collapsed && (
