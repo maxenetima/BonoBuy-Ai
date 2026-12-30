@@ -1,5 +1,4 @@
-﻿import AdminDashboard from './pages/AdminDashboard';
-import React, { useState } from "react";
+﻿import React, { useState } from "react";
 import "./styles/tokens.css";
 import { RouteId } from "./types/navigation";
 import { DashboardLayout } from "./layouts/DashboardLayout";
@@ -7,6 +6,7 @@ import { ExecutiveDashboardPage } from "./pages/ExecutiveDashboardPage";
 import { AuthPage } from "./pages/AuthPage";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { TenantProvider } from "./context/TenantContext";
+import AdminDashboard from "./pages/AdminDashboard";
 import { AiFraudDetectionPage } from "./pages/protection/AiFraudDetectionPage";
 import { ChargebackDefensePage } from "./pages/protection/ChargebackDefensePage";
 import { AiResponseWriterPage } from "./pages/protection/AiResponseWriterPage";
@@ -48,7 +48,9 @@ const AppContent: React.FC = () => {
   }
 
   const renderPage = () => {
-    switch (activeRoute) {`r`n        case "admin":`r`n          return <AdminDashboard />;
+    switch (activeRoute as string) {
+      case "admin":
+        return <AdminDashboard />;
       case "executive-dashboard":
         return <ExecutiveDashboardPage />;
       case "ai-fraud-detection":
@@ -81,6 +83,8 @@ const AppContent: React.FC = () => {
         return <SettingsSecurityPage />;
       case "support-center":
         return <SupportCenterPage />;
+      default:
+        return <ExecutiveDashboardPage />;
     }
   };
 
@@ -100,5 +104,3 @@ export const App: React.FC = () => (
 );
 
 export default App;
-
-
