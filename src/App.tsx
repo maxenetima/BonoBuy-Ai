@@ -1,3 +1,4 @@
+﻿import AdminDashboard from './pages/AdminDashboard';
 import React, { useState } from "react";
 import "./styles/tokens.css";
 import { RouteId } from "./types/navigation";
