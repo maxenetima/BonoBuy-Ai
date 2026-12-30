@@ -1,0 +1,57 @@
+﻿:root {
+  --bg-canvas: #080d1a;
+  --bg-surface: #10192b;
+  --bg-card: #141f35;
+  --border-subtle: #263653;
+
+  --accent-primary: #8065ff;
+  --accent-secondary: #35c5ff;
+
+  --status-success: #18c98b;
+  --status-warning: #f5b942;
+  --status-danger: #f05b70;
+
+  --text-primary: #f4f6fc;
+  --text-secondary: #9aa9c2;
+
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* BONOBUY AI - Brown & Gold Theme Override */
+:root {
+  --bg-canvas: #241814;
+  --bg-surface: #3b2a24;
+  --bg-elevated: #4a362e;
+  --bg-sidebar: #2b1e19;
+  --bg-topbar: #2b1e19;
+  --bg-card: #3b2a24;
+  --bg-hover: #523c33;
+  --bg-active: rgba(212, 175, 55, 0.18);
+  --border-subtle: rgba(212, 175, 55, 0.22);
+  --border-strong: rgba(212, 175, 55, 0.45);
+  --text-primary: #fdf8f3;
+  --text-secondary: #d6c3b8;
+  --accent-primary: #d4af37;
+  --accent-secondary: #f5c84c;
+}
