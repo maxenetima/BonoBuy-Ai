@@ -1,7 +1,8 @@
-﻿import React from "react";
+﻿import React, { useState } from "react";
 import { NAV_ITEMS } from "../data/demoWorkspace";
 import { NavGroup, RouteId } from "../types/navigation";
 import { StatusBadge } from "./StatusBadge";
+import { useAuth } from "../context/AuthContext";
 
 interface Props {
   activeRoute: RouteId;
@@ -29,6 +30,23 @@ export const Sidebar: React.FC<Props> = ({
   onOpenAdmin,
   adminActive = false,
 }) => {
+  const { user, signOut } = useAuth();
+  const [signingOut, setSigningOut] = useState(false);
+
+  const handleAuthAction = async () => {
+    if (!user) {
+      onSelect("executive-dashboard");
+      return;
+    }
+
+    try {
+      setSigningOut(true);
+      await signOut();
+    } finally {
+      setSigningOut(false);
+    }
+  };
+
   return (
     <aside
       style={{
@@ -187,23 +205,63 @@ export const Sidebar: React.FC<Props> = ({
         )}
       </nav>
 
-      {!collapsed && (
-        <div
+      <div
+        style={{
+          marginTop: "auto",
+          display: "flex",
+          flexDirection: "column",
+          gap: 10,
+        }}
+      >
+        {!collapsed && (
+          <div
+            style={{
+              background: "var(--bg-card)",
+              border: "1px solid var(--border-subtle)",
+              borderRadius: 10,
+              padding: 12,
+              fontSize: 12,
+            }}
+          >
+            <div style={{ fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              {user?.email ?? "Free-Tier Sandbox"}
+            </div>
+            <div style={{ color: "var(--text-secondary)", marginTop: 2 }}>
+              {user ? "Authenticated session" : "Phase 2 UI • No live billing"}
+            </div>
+          </div>
+        )}
+
+        <button
+          type="button"
+          onClick={handleAuthAction}
+          disabled={signingOut}
+          title={user ? "Sign out" : "Sign in"}
           style={{
-            marginTop: "auto",
-            background: "var(--bg-card)",
-            border: "1px solid var(--border-subtle)",
-            borderRadius: 10,
-            padding: 12,
-            fontSize: 12,
+            width: "100%",
+            padding: "9px 10px",
+            borderRadius: 8,
+            border: user
+              ? "1px solid rgba(248,113,113,0.45)"
+              : "1px solid rgba(53,197,255,0.45)",
+            background: user ? "rgba(248,113,113,0.12)" : "rgba(53,197,255,0.14)",
+            color: user ? "#FCA5A5" : "#7DD3FC",
+            cursor: signingOut ? "not-allowed" : "pointer",
+            fontSize: 13,
+            fontWeight: 600,
           }}
         >
-          <div style={{ fontWeight: 600 }}>Free-Tier Sandbox</div>
-          <div style={{ color: "var(--text-secondary)", marginTop: 2 }}>
-            Phase 2 UI • No live billing
-          </div>
-        </div>
-      )}
+          {signingOut
+            ? "..."
+            : collapsed
+              ? user
+                ? "OUT"
+                : "IN"
+              : user
+                ? "Sign Out"
+                : "Sign In"}
+        </button>
+      </div>
     </aside>
   );
 };
