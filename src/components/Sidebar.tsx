@@ -274,6 +274,9 @@ export const Sidebar: React.FC<Props> = ({
     <aside
       style={{
         width: collapsed ? 76 : 264,
+        maxWidth: "100%",
+        height: "100%",
+        minHeight: "100dvh",
         flexShrink: 0,
         background: "var(--bg-surface)",
         borderRight: "1px solid var(--border-subtle)",
@@ -281,10 +284,19 @@ export const Sidebar: React.FC<Props> = ({
         flexDirection: "column",
         padding: 14,
         gap: 16,
+        boxSizing: "border-box",
         transition: "width 160ms ease",
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 8,
+          flexShrink: 0,
+        }}
+      >
         <div style={{ display: "flex", alignItems: "center", gap: 10, overflow: "hidden" }}>
           <div
             style={{
@@ -331,7 +343,7 @@ export const Sidebar: React.FC<Props> = ({
             )}
           </div>
           {!collapsed && (
-            <div>
+            <div style={{ minWidth: 0 }}>
               <div style={{ fontWeight: 700, fontSize: 14, lineHeight: 1.1 }}>BONOBUY AI</div>
               <div style={{ fontSize: 11, color: "var(--text-secondary)" }}>{copy.tagline}</div>
             </div>
@@ -349,13 +361,24 @@ export const Sidebar: React.FC<Props> = ({
             padding: "4px 8px",
             cursor: "pointer",
             fontSize: 12,
+            flexShrink: 0,
           }}
         >
           {collapsed ? "→" : "←"}
         </button>
       </div>
 
-      <nav style={{ display: "flex", flexDirection: "column", gap: 14, overflowY: "auto" }}>
+      <nav
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: 14,
+          overflowY: "auto",
+          flex: 1,
+          minHeight: 0,
+          paddingRight: 2,
+        }}
+      >
         {GROUPS.map((group) => {
           const items = NAV_ITEMS.filter((i) => i.group === group);
           return (
@@ -399,9 +422,16 @@ export const Sidebar: React.FC<Props> = ({
                       textAlign: "left",
                       fontSize: 13,
                       fontWeight: active ? 600 : 500,
+                      width: "100%",
                     }}
                   >
-                    <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    <span
+                      style={{
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        whiteSpace: "nowrap",
+                      }}
+                    >
                       {collapsed ? label.slice(0, 2).toUpperCase() : label}
                     </span>
                     {!collapsed && badgeLabel && <StatusBadge label={badgeLabel} tone="warning" />}
@@ -447,9 +477,16 @@ export const Sidebar: React.FC<Props> = ({
                 textAlign: "left",
                 fontSize: 13,
                 fontWeight: 600,
+                width: "100%",
               }}
             >
-              <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              <span
+                style={{
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                }}
+              >
                 {collapsed ? "AD" : copy.adminLabel}
               </span>
               {!collapsed && <StatusBadge label="SYS" tone="warning" />}
@@ -458,7 +495,15 @@ export const Sidebar: React.FC<Props> = ({
         )}
       </nav>
 
-      <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 10 }}>
+      <div
+        style={{
+          marginTop: "auto",
+          display: "flex",
+          flexDirection: "column",
+          gap: 10,
+          flexShrink: 0,
+        }}
+      >
         {!collapsed && (
           <div
             style={{
@@ -469,7 +514,14 @@ export const Sidebar: React.FC<Props> = ({
               fontSize: 12,
             }}
           >
-            <div style={{ fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            <div
+              style={{
+                fontWeight: 600,
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              }}
+            >
               {user?.email ?? copy.freeTierSandbox}
             </div>
             <div style={{ color: "var(--text-secondary)", marginTop: 2 }}>

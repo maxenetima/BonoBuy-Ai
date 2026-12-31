@@ -1,4 +1,5 @@
 ﻿import React, { useEffect, useState } from "react";
+import "./index.css";
 import "./styles/tokens.css";
 import { RouteId } from "./types/navigation";
 import { DashboardLayout } from "./layouts/DashboardLayout";
@@ -52,10 +53,12 @@ const AppContent: React.FC = () => {
   if (loading) {
     return (
       <div
+        className="bb-app-shell"
         style={{
-          minHeight: "100vh",
+          minHeight: "100dvh",
           display: "grid",
           placeItems: "center",
+          padding: "clamp(16px, 4vw, 32px)",
           background: "var(--bg-canvas)",
           color: "var(--text-secondary)",
         }}
@@ -66,7 +69,11 @@ const AppContent: React.FC = () => {
   }
 
   if (configured && !user) {
-    return <AuthPage />;
+    return (
+      <div className="bb-app-shell">
+        <AuthPage />
+      </div>
+    );
   }
 
   const isAdminRoute = canAccessAdmin && (activeRoute as string) === "admin";
@@ -101,7 +108,7 @@ const AppContent: React.FC = () => {
         return activeTenantId ? (
           <EvidenceManagementPage tenantId={activeTenantId} />
         ) : (
-          <div className="p-6 text-sm text-slate-400">
+          <div className="p-4 sm:p-6 text-sm text-slate-400">
             {t.selectStoreEvidence}
           </div>
         );
@@ -127,14 +134,18 @@ const AppContent: React.FC = () => {
   };
 
   return (
-    <DashboardLayout
-      activeRoute={activeRoute}
-      onSelectRoute={handleSelectRoute}
-      onOpenAdmin={canAccessAdmin ? () => setActiveRoute("admin" as RouteId) : undefined}
-      adminActive={isAdminRoute}
-    >
-      {renderPage()}
-    </DashboardLayout>
+    <div className="bb-app-shell">
+      <DashboardLayout
+        activeRoute={activeRoute}
+        onSelectRoute={handleSelectRoute}
+        onOpenAdmin={
+          canAccessAdmin ? () => setActiveRoute("admin" as RouteId) : undefined
+        }
+        adminActive={isAdminRoute}
+      >
+        <div className="bb-page-container">{renderPage()}</div>
+      </DashboardLayout>
+    </div>
   );
 };
 
