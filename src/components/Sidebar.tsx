@@ -3,6 +3,7 @@ import { NAV_ITEMS } from "../data/demoWorkspace";
 import { NavGroup, RouteId } from "../types/navigation";
 import { StatusBadge } from "./StatusBadge";
 import { useAuth } from "../context/AuthContext";
+import { useUiLang, type UiLang } from "../lib/i18n";
 
 interface Props {
   activeRoute: RouteId;
@@ -22,6 +23,214 @@ const GROUPS: NavGroup[] = [
   "SYSTEM",
 ];
 
+const LABEL_FALLBACKS: Record<UiLang, Record<string, string>> = {
+  en: {
+    "executive dashboard": "Executive Dashboard",
+    "ai fraud detection": "AI Fraud Detection",
+    "chargeback defense": "Chargeback Defense",
+    "ai response writer": "AI Response Writer",
+    "seller trust score": "Seller Trust Score",
+    "risk monitoring": "Risk Monitoring",
+    "orders & transactions": "Orders & Transactions",
+    "evidence management": "Evidence Management",
+    "dispute history": "Dispute History",
+    "stores & integrations": "Stores & Integrations",
+    "users & sellers": "Users & Sellers",
+    "plans & billing": "Plans & Billing",
+    "analytics & reports": "Analytics & Reports",
+    notifications: "Notifications",
+    "settings & security": "Settings & Security",
+    "support center": "Support Center",
+  },
+  fr: {
+    "executive dashboard": "Tableau de bord exécutif",
+    "ai fraud detection": "Détection de fraude IA",
+    "chargeback defense": "Défense contre les rétrofacturations",
+    "ai response writer": "Rédacteur de réponses IA",
+    "seller trust score": "Score de confiance vendeur",
+    "risk monitoring": "Surveillance des risques",
+    "orders & transactions": "Commandes et transactions",
+    "evidence management": "Gestion des preuves",
+    "dispute history": "Historique des litiges",
+    "stores & integrations": "Boutiques et intégrations",
+    "users & sellers": "Utilisateurs et vendeurs",
+    "plans & billing": "Forfaits et facturation",
+    "analytics & reports": "Analyses et rapports",
+    notifications: "Notifications",
+    "settings & security": "Paramètres et sécurité",
+    "support center": "Centre d'assistance",
+  },
+  es: {
+    "executive dashboard": "Panel ejecutivo",
+    "ai fraud detection": "Detección de fraude con IA",
+    "chargeback defense": "Defensa de contracargos",
+    "ai response writer": "Redactor de respuestas IA",
+    "seller trust score": "Puntuación de confianza del vendedor",
+    "risk monitoring": "Monitoreo de riesgos",
+    "orders & transactions": "Pedidos y transacciones",
+    "evidence management": "Gestión de pruebas",
+    "dispute history": "Historial de disputas",
+    "stores & integrations": "Tiendas e integraciones",
+    "users & sellers": "Usuarios y vendedores",
+    "plans & billing": "Planes y facturación",
+    "analytics & reports": "Analítica e informes",
+    notifications: "Notificaciones",
+    "settings & security": "Configuración y seguridad",
+    "support center": "Centro de soporte",
+  },
+};
+
+const SIDEBAR_TEXT: Record<
+  UiLang,
+  {
+    tagline: string;
+    expandSidebar: string;
+    collapseSidebar: string;
+    adminGroup: string;
+    adminLabel: string;
+    adminTitle: string;
+    freeTierSandbox: string;
+    superAdminSession: string;
+    standardSession: string;
+    phase2Sandbox: string;
+    signIn: string;
+    signOut: string;
+    notConnected: string;
+    groups: Record<NavGroup, string>;
+    routes: Partial<Record<string, string>>;
+  }
+> = {
+  en: {
+    tagline: "Zero-Trust Fintech",
+    expandSidebar: "Expand sidebar",
+    collapseSidebar: "Collapse sidebar",
+    adminGroup: "ADMIN",
+    adminLabel: "Admin",
+    adminTitle: "System Admin Dashboard",
+    freeTierSandbox: "Free-Tier Sandbox",
+    superAdminSession: "Super Admin session",
+    standardSession: "Standard session",
+    phase2Sandbox: "Phase 2 UI • No live billing",
+    signIn: "Sign In",
+    signOut: "Sign Out",
+    notConnected: "Not Connected",
+    groups: {
+      OVERVIEW: "OVERVIEW",
+      PROTECTION: "PROTECTION",
+      OPERATIONS: "OPERATIONS",
+      BUSINESS: "BUSINESS",
+      INSIGHTS: "INSIGHTS",
+      SYSTEM: "SYSTEM",
+    },
+    routes: {
+      overview: "Executive Dashboard",
+      "executive-dashboard": "Executive Dashboard",
+      fraud: "AI Fraud Detection",
+      chargebacks: "Chargeback Defense",
+      writer: "AI Response Writer",
+      seller_score: "Seller Trust Score",
+      risk: "Risk Monitoring",
+      orders: "Orders & Transactions",
+      evidence: "Evidence Management",
+      disputes: "Dispute History",
+      stores: "Stores & Integrations",
+      users: "Users & Sellers",
+      billing: "Plans & Billing",
+      analytics: "Analytics & Reports",
+      "analytics-reports": "Analytics & Reports",
+      notifications: "Notifications",
+      "settings-security": "Settings & Security",
+      "support-center": "Support Center",
+    },
+  },
+  fr: {
+    tagline: "Fintech Zéro Confiance",
+    expandSidebar: "Déplier le menu",
+    collapseSidebar: "Réduire le menu",
+    adminGroup: "ADMIN",
+    adminLabel: "Admin",
+    adminTitle: "Tableau de bord admin système",
+    freeTierSandbox: "Bac à sable gratuit",
+    superAdminSession: "Session Super Admin",
+    standardSession: "Session standard",
+    phase2Sandbox: "UI Phase 2 • Sans facturation live",
+    signIn: "Connexion",
+    signOut: "Déconnexion",
+    notConnected: "Non connecté",
+    groups: {
+      OVERVIEW: "APERÇU",
+      PROTECTION: "PROTECTION",
+      OPERATIONS: "OPÉRATIONS",
+      BUSINESS: "ACTIVITÉ",
+      INSIGHTS: "ANALYSES",
+      SYSTEM: "SYSTÈME",
+    },
+    routes: {
+      overview: "Tableau de bord exécutif",
+      "executive-dashboard": "Tableau de bord exécutif",
+      fraud: "Détection de fraude IA",
+      chargebacks: "Défense contre les rétrofacturations",
+      writer: "Rédacteur de réponses IA",
+      seller_score: "Score de confiance vendeur",
+      risk: "Surveillance des risques",
+      orders: "Commandes et transactions",
+      evidence: "Gestion des preuves",
+      disputes: "Historique des litiges",
+      stores: "Boutiques et intégrations",
+      users: "Utilisateurs et vendeurs",
+      billing: "Forfaits et facturation",
+      analytics: "Analyses et rapports",
+      "analytics-reports": "Analyses et rapports",
+      notifications: "Notifications",
+      "settings-security": "Paramètres et sécurité",
+      "support-center": "Centre d'assistance",
+    },
+  },
+  es: {
+    tagline: "Fintech Confianza Cero",
+    expandSidebar: "Expandir barra lateral",
+    collapseSidebar: "Contraer barra lateral",
+    adminGroup: "ADMIN",
+    adminLabel: "Admin",
+    adminTitle: "Panel de administración del sistema",
+    freeTierSandbox: "Entorno gratuito",
+    superAdminSession: "Sesión de Super Admin",
+    standardSession: "Sesión estándar",
+    phase2Sandbox: "UI Fase 2 • Sin facturación en vivo",
+    signIn: "Iniciar sesión",
+    signOut: "Cerrar sesión",
+    notConnected: "No conectado",
+    groups: {
+      OVERVIEW: "RESUMEN",
+      PROTECTION: "PROTECCIÓN",
+      OPERATIONS: "OPERACIONES",
+      BUSINESS: "NEGOCIO",
+      INSIGHTS: "INFORMES",
+      SYSTEM: "SISTEMA",
+    },
+    routes: {
+      overview: "Panel ejecutivo",
+      "executive-dashboard": "Panel ejecutivo",
+      fraud: "Detección de fraude con IA",
+      chargebacks: "Defensa de contracargos",
+      writer: "Redactor de respuestas IA",
+      seller_score: "Puntuación de confianza del vendedor",
+      risk: "Monitoreo de riesgos",
+      orders: "Pedidos y transacciones",
+      evidence: "Gestión de pruebas",
+      disputes: "Historial de disputas",
+      stores: "Tiendas e integraciones",
+      users: "Usuarios y vendedores",
+      billing: "Planes y facturación",
+      analytics: "Analítica e informes",
+      "analytics-reports": "Analítica e informes",
+      notifications: "Notificaciones",
+      "settings-security": "Configuración y seguridad",
+      "support-center": "Centro de soporte",
+    },
+  },
+};
+
 export const Sidebar: React.FC<Props> = ({
   activeRoute,
   onSelect,
@@ -32,6 +241,20 @@ export const Sidebar: React.FC<Props> = ({
 }) => {
   const { user, signOut } = useAuth();
   const [signingOut, setSigningOut] = useState(false);
+  const [logoFailed, setLogoFailed] = useState(false);
+  const [uiLang] = useUiLang();
+  const copy = SIDEBAR_TEXT[uiLang] ?? SIDEBAR_TEXT.en;
+
+  const getRouteLabel = (routeId: RouteId, fallback: string) =>
+    copy.routes[String(routeId)] ??
+    LABEL_FALLBACKS[uiLang]?.[fallback.toLowerCase()] ??
+    fallback;
+
+  const getBadgeLabel = (badge?: string) => {
+    if (!badge) return undefined;
+    if (badge.toLowerCase() === "not connected") return copy.notConnected;
+    return badge;
+  };
 
   const handleAuthAction = async () => {
     if (!user) {
@@ -65,31 +288,59 @@ export const Sidebar: React.FC<Props> = ({
         <div style={{ display: "flex", alignItems: "center", gap: 10, overflow: "hidden" }}>
           <div
             style={{
-              width: 34,
-              height: 34,
+              width: 38,
+              height: 38,
               borderRadius: 10,
-              background: "linear-gradient(135deg, #8065FF, #35C5FF)",
+              overflow: "hidden",
               display: "grid",
               placeItems: "center",
-              fontWeight: 800,
-              fontSize: 13,
-              color: "#080D1A",
               flexShrink: 0,
+              background: "var(--bg-surface)",
             }}
           >
-            BA
+            {logoFailed ? (
+              <div
+                style={{
+                  width: 38,
+                  height: 38,
+                  borderRadius: 10,
+                  background: "linear-gradient(135deg, #8065FF, #35C5FF)",
+                  display: "grid",
+                  placeItems: "center",
+                  fontWeight: 800,
+                  fontSize: 13,
+                  color: "#080D1A",
+                }}
+              >
+                BA
+              </div>
+            ) : (
+              <img
+                src="/bonobuy-logo.png"
+                alt="BONOBUY AI"
+                onError={() => setLogoFailed(true)}
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                  transform: "scale(1.16)",
+                  mixBlendMode: "screen",
+                  display: "block",
+                }}
+              />
+            )}
           </div>
           {!collapsed && (
             <div>
               <div style={{ fontWeight: 700, fontSize: 14, lineHeight: 1.1 }}>BONOBUY AI</div>
-              <div style={{ fontSize: 11, color: "var(--text-secondary)" }}>Zero-Trust Fintech</div>
+              <div style={{ fontSize: 11, color: "var(--text-secondary)" }}>{copy.tagline}</div>
             </div>
           )}
         </div>
         <button
           type="button"
           onClick={onToggleCollapse}
-          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          title={collapsed ? copy.expandSidebar : copy.collapseSidebar}
           style={{
             background: "var(--bg-card)",
             color: "var(--text-primary)",
@@ -119,16 +370,18 @@ export const Sidebar: React.FC<Props> = ({
                     padding: "0 8px",
                   }}
                 >
-                  {group}
+                  {copy.groups[group]}
                 </div>
               )}
               {items.map((item) => {
                 const active = !adminActive && item.id === activeRoute;
+                const label = getRouteLabel(item.id, item.label);
+                const badgeLabel = getBadgeLabel(item.badge);
                 return (
                   <button
                     key={item.id}
                     type="button"
-                    title={item.label}
+                    title={label}
                     onClick={() => onSelect(item.id)}
                     style={{
                       display: "flex",
@@ -149,9 +402,9 @@ export const Sidebar: React.FC<Props> = ({
                     }}
                   >
                     <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                      {collapsed ? item.label.slice(0, 2).toUpperCase() : item.label}
+                      {collapsed ? label.slice(0, 2).toUpperCase() : label}
                     </span>
-                    {!collapsed && item.badge && <StatusBadge label={item.badge} tone="warning" />}
+                    {!collapsed && badgeLabel && <StatusBadge label={badgeLabel} tone="warning" />}
                   </button>
                 );
               })}
@@ -171,12 +424,12 @@ export const Sidebar: React.FC<Props> = ({
                   padding: "0 8px",
                 }}
               >
-                ADMIN
+                {copy.adminGroup}
               </div>
             )}
             <button
               type="button"
-              title="System Admin Dashboard"
+              title={copy.adminTitle}
               onClick={onOpenAdmin}
               style={{
                 display: "flex",
@@ -197,7 +450,7 @@ export const Sidebar: React.FC<Props> = ({
               }}
             >
               <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                {collapsed ? "AD" : "Admin"}
+                {collapsed ? "AD" : copy.adminLabel}
               </span>
               {!collapsed && <StatusBadge label="SYS" tone="warning" />}
             </button>
@@ -217,10 +470,14 @@ export const Sidebar: React.FC<Props> = ({
             }}
           >
             <div style={{ fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-              {user?.email ?? "Free-Tier Sandbox"}
+              {user?.email ?? copy.freeTierSandbox}
             </div>
             <div style={{ color: "var(--text-secondary)", marginTop: 2 }}>
-              {user ? (onOpenAdmin ? "Super Admin session" : "Standard session") : "Phase 2 UI • No live billing"}
+              {user
+                ? onOpenAdmin
+                  ? copy.superAdminSession
+                  : copy.standardSession
+                : copy.phase2Sandbox}
             </div>
           </div>
         )}
@@ -229,7 +486,7 @@ export const Sidebar: React.FC<Props> = ({
           type="button"
           onClick={handleAuthAction}
           disabled={signingOut}
-          title={user ? "Sign out" : "Sign in"}
+          title={user ? copy.signOut : copy.signIn}
           style={{
             width: "100%",
             padding: "9px 10px",
@@ -251,8 +508,8 @@ export const Sidebar: React.FC<Props> = ({
                 ? "OUT"
                 : "IN"
               : user
-                ? "Sign Out"
-                : "Sign In"}
+                ? copy.signOut
+                : copy.signIn}
         </button>
       </div>
     </aside>

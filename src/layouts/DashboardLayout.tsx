@@ -2,6 +2,7 @@
 import { RouteId } from "../types/navigation";
 import { Sidebar } from "../components/Sidebar";
 import { TopBar } from "../components/TopBar";
+import { useUiLang, type UiLang } from "../lib/i18n";
 
 interface Props {
   activeRoute: RouteId;
@@ -19,7 +20,13 @@ export const DashboardLayout: React.FC<Props> = ({
   adminActive = false,
 }) => {
   const [collapsed, setCollapsed] = useState(false);
-  const [lang, setLang] = useState<"EN" | "ES" | "FR">("EN");
+  const [uiLang, setUiLang] = useUiLang();
+
+  const lang = uiLang.toUpperCase() as "EN" | "ES" | "FR";
+
+  const handleChangeLang = (nextLang: "EN" | "ES" | "FR") => {
+    setUiLang(nextLang.toLowerCase() as UiLang);
+  };
 
   return (
     <div style={{ display: "flex", minHeight: "100vh", background: "var(--bg-canvas)" }}>
@@ -36,7 +43,7 @@ export const DashboardLayout: React.FC<Props> = ({
           activeRoute={activeRoute}
           onSelectRoute={onSelectRoute}
           lang={lang}
-          onChangeLang={setLang}
+          onChangeLang={handleChangeLang}
         />
         <main style={{ padding: 24, flex: 1 }}>{children}</main>
       </div>

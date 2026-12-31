@@ -3,11 +3,164 @@ import { supabase } from "../lib/supabase";
 import { DEMO_KPIS } from "../data/demoWorkspace";
 import { KpiCard } from "../components/KpiCard";
 import { StatusBadge } from "../components/StatusBadge";
+import { useUiLang, type UiLang } from "../lib/i18n";
 
-const RANGES = ["7 jou", "30 jou", "90 jou", "12 mwa", "Custom"] as const;
+type RangeKey = "7d" | "30d" | "90d" | "12m" | "custom";
+
+const RANGE_KEYS: readonly RangeKey[] = ["7d", "30d", "90d", "12m", "custom"];
+
+const DASHBOARD_COPY: Record<
+  UiLang,
+  {
+    title: string;
+    subtitle: string;
+    ranges: Record<RangeKey, string>;
+    winRateTitle: string;
+    telemetryPending: string;
+    noDataAvailable: string;
+    storesLinkedTelemetry: (count: number, rangeLabel: string) => string;
+    connectStoreTelemetry: (rangeLabel: string) => string;
+    pendingTasksTitle: string;
+    pendingTasksBody: string;
+    connected: string;
+    notConnected: string;
+    kpiLabels: Record<string, string>;
+    kpiDeltas: Record<string, string>;
+  }
+> = {
+  fr: {
+    title: "Tableau de bord exécutif",
+    subtitle:
+      "Un taux de gain de 80 % sur les rétrofacturations est un objectif de performance, pas une garantie. Les données ci-dessous sont marquées DEMO sauf si elles sont en direct.",
+    ranges: {
+      "7d": "7 j",
+      "30d": "30 j",
+      "90d": "90 j",
+      "12m": "12 m",
+      custom: "Personnalisé",
+    },
+    winRateTitle: "Taux de gain et volume des rétrofacturations",
+    telemetryPending: "Télémétrie en attente",
+    noDataAvailable: "Aucune donnée disponible",
+    storesLinkedTelemetry: (count, rangeLabel) =>
+      `${count} boutique(s) liée(s). La télémétrie historique s'affichera une fois la synchronisation des commandes/litiges active (${rangeLabel}).`,
+    connectStoreTelemetry: (rangeLabel) =>
+      `Connectez une boutique pour démarrer la synchronisation télémétrique (${rangeLabel}).`,
+    pendingTasksTitle: "Tâches et échéances en attente",
+    pendingTasksBody:
+      "Connectez une boutique pour afficher les délais de réponse bancaires vérifiés.",
+    connected: "Connecté",
+    notConnected: "Non connecté",
+    kpiLabels: {
+      "total transactions": "Transactions totales",
+      "total chargebacks": "Rétrofacturations totales",
+      "chargebacks won": "Rétrofacturations gagnées",
+      "chargebacks lost": "Rétrofacturations perdues",
+      "pending disputes": "Litiges en attente",
+      "fraud alerts": "Alertes de fraude",
+      "active stores": "Boutiques actives",
+      "platform revenue": "Revenus de la plateforme",
+    },
+    kpiDeltas: {
+      "demo fixture": "Données démo",
+      "verified outcomes": "Résultats vérifiés",
+      "evidence check": "Vérification preuves",
+      "review required": "Révision requise",
+      "not connected": "Non connecté",
+      "no live billing": "Aucune facturation live",
+    },
+  },
+  en: {
+    title: "Executive Dashboard",
+    subtitle:
+      "80% chargeback win rate is a performance target, not a guarantee. Fixtures below are labeled DEMO unless live.",
+    ranges: {
+      "7d": "7d",
+      "30d": "30d",
+      "90d": "90d",
+      "12m": "12m",
+      custom: "Custom",
+    },
+    winRateTitle: "Chargeback Win Rate & Volume",
+    telemetryPending: "Telemetry Pending",
+    noDataAvailable: "No Data Available",
+    storesLinkedTelemetry: (count, rangeLabel) =>
+      `${count} store(s) linked. Historical win-rate telemetry will render once order/dispute sync is active (${rangeLabel}).`,
+    connectStoreTelemetry: (rangeLabel) =>
+      `Connect a store to start telemetry sync (${rangeLabel}).`,
+    pendingTasksTitle: "Pending Tasks & Deadlines",
+    pendingTasksBody:
+      "Connect a storefront to populate verified bank response deadlines.",
+    connected: "Connected",
+    notConnected: "Not Connected",
+    kpiLabels: {
+      "total transactions": "Total Transactions",
+      "total chargebacks": "Total Chargebacks",
+      "chargebacks won": "Chargebacks Won",
+      "chargebacks lost": "Chargebacks Lost",
+      "pending disputes": "Pending Disputes",
+      "fraud alerts": "Fraud Alerts",
+      "active stores": "Active Stores",
+      "platform revenue": "Platform Revenue",
+    },
+    kpiDeltas: {
+      "demo fixture": "DEMO fixture",
+      "verified outcomes": "Verified outcomes",
+      "evidence check": "Evidence check",
+      "review required": "Review required",
+      "not connected": "Not Connected",
+      "no live billing": "No live billing",
+    },
+  },
+  es: {
+    title: "Panel ejecutivo",
+    subtitle:
+      "Una tasa de éxito del 80 % en contracargos es un objetivo de rendimiento, no una garantía. Los datos siguientes están marcados como DEMO salvo que estén en vivo.",
+    ranges: {
+      "7d": "7 d",
+      "30d": "30 d",
+      "90d": "90 d",
+      "12m": "12 m",
+      custom: "Personalizado",
+    },
+    winRateTitle: "Tasa de éxito y volumen de contracargos",
+    telemetryPending: "Telemetría pendiente",
+    noDataAvailable: "Sin datos disponibles",
+    storesLinkedTelemetry: (count, rangeLabel) =>
+      `${count} tienda(s) vinculada(s). La telemetría histórica se mostrará cuando la sincronización de pedidos/disputas esté activa (${rangeLabel}).`,
+    connectStoreTelemetry: (rangeLabel) =>
+      `Conecta una tienda para iniciar la sincronización de telemetría (${rangeLabel}).`,
+    pendingTasksTitle: "Tareas y plazos pendientes",
+    pendingTasksBody:
+      "Conecta una tienda para mostrar los plazos bancarios verificados.",
+    connected: "Conectado",
+    notConnected: "No conectado",
+    kpiLabels: {
+      "total transactions": "Transacciones totales",
+      "total chargebacks": "Contracargos totales",
+      "chargebacks won": "Contracargos ganados",
+      "chargebacks lost": "Contracargos perdidos",
+      "pending disputes": "Disputas pendientes",
+      "fraud alerts": "Alertas de fraude",
+      "active stores": "Tiendas activas",
+      "platform revenue": "Ingresos de la plataforma",
+    },
+    kpiDeltas: {
+      "demo fixture": "Datos demo",
+      "verified outcomes": "Resultados verificados",
+      "evidence check": "Revisión de pruebas",
+      "review required": "Revisión requerida",
+      "not connected": "No conectado",
+      "no live billing": "Sin facturación en vivo",
+    },
+  },
+};
 
 export const ExecutiveDashboardPage: React.FC = () => {
-  const [range, setRange] = useState<(typeof RANGES)[number]>("30 jou");
+  const [lang] = useUiLang();
+  const copy = DASHBOARD_COPY[lang] ?? DASHBOARD_COPY.fr;
+
+  const [range, setRange] = useState<RangeKey>("30d");
   const [connectedStoresCount, setConnectedStoresCount] = useState<number>(0);
 
   useEffect(() => {
@@ -38,18 +191,35 @@ export const ExecutiveDashboardPage: React.FC = () => {
 
   const kpis = useMemo(() => {
     return DEMO_KPIS.map((kpi) => {
-      const label = (kpi.label || "").toLowerCase();
-      if (!label.includes("store")) return kpi;
+      const rawLabel = kpi.label || "";
+      const normLabel = rawLabel.toLowerCase();
+      const translatedLabel = copy.kpiLabels[normLabel] ?? rawLabel;
+
+      const rawDelta = typeof kpi.delta === "string" ? kpi.delta : "";
+      const normDelta = rawDelta.toLowerCase();
+      const translatedDelta = copy.kpiDeltas[normDelta] ?? rawDelta;
+
+      if (!normLabel.includes("store")) {
+        return {
+          ...kpi,
+          label: translatedLabel,
+          delta: translatedDelta,
+        };
+      }
 
       const hasStores = connectedStoresCount > 0;
       return {
         ...kpi,
+        label: translatedLabel,
         value: String(connectedStoresCount),
+        delta: hasStores ? copy.connected : copy.notConnected,
         badge: hasStores ? "LIVE" : "DEMO",
-        status: hasStores ? "Connected" : "Not Connected",
+        status: hasStores ? copy.connected : copy.notConnected,
       };
     });
-  }, [connectedStoresCount]);
+  }, [connectedStoresCount, copy]);
+
+  const activeRangeLabel = copy.ranges[range];
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
@@ -63,14 +233,14 @@ export const ExecutiveDashboardPage: React.FC = () => {
         }}
       >
         <div>
-          <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>Executive Dashboard</h1>
+          <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>{copy.title}</h1>
           <p style={{ margin: "4px 0 0", fontSize: 13, color: "var(--text-secondary)" }}>
-            80% chargeback win rate is a performance target, not a guarantee. Fixtures below are labeled DEMO unless live.
+            {copy.subtitle}
           </p>
         </div>
 
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-          {RANGES.map((r) => (
+          {RANGE_KEYS.map((r) => (
             <button
               key={r}
               type="button"
@@ -86,7 +256,7 @@ export const ExecutiveDashboardPage: React.FC = () => {
                 cursor: "pointer",
               }}
             >
-              {r}
+              {copy.ranges[r]}
             </button>
           ))}
         </div>
@@ -99,8 +269,8 @@ export const ExecutiveDashboardPage: React.FC = () => {
           gap: 14,
         }}
       >
-        {kpis.map((kpi) => (
-          <KpiCard key={kpi.label} {...kpi} />
+        {kpis.map((kpi, idx) => (
+          <KpiCard key={`${kpi.label}-${idx}`} {...kpi} />
         ))}
       </div>
 
@@ -120,16 +290,16 @@ export const ExecutiveDashboardPage: React.FC = () => {
           }}
         >
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <h2 style={{ margin: 0, fontSize: 15 }}>Chargeback Win Rate & Volume</h2>
+            <h2 style={{ margin: 0, fontSize: 15 }}>{copy.winRateTitle}</h2>
             <StatusBadge
-              label={connectedStoresCount > 0 ? "Telemetry Pending" : "No Data Available"}
+              label={connectedStoresCount > 0 ? copy.telemetryPending : copy.noDataAvailable}
               tone="neutral"
             />
           </div>
           <p style={{ color: "var(--text-secondary)", fontSize: 13, marginTop: 10 }}>
             {connectedStoresCount > 0
-              ? `${connectedStoresCount} store(s) linked. Historical win-rate telemetry will render once order/dispute sync is active (${range}).`
-              : `Connect a store to start telemetry sync (${range}).`}
+              ? copy.storesLinkedTelemetry(connectedStoresCount, activeRangeLabel)
+              : copy.connectStoreTelemetry(activeRangeLabel)}
           </p>
         </section>
 
@@ -142,11 +312,11 @@ export const ExecutiveDashboardPage: React.FC = () => {
           }}
         >
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <h2 style={{ margin: 0, fontSize: 15 }}>Pending Tasks & Deadlines</h2>
+            <h2 style={{ margin: 0, fontSize: 15 }}>{copy.pendingTasksTitle}</h2>
             <StatusBadge label="DEMO" tone="accent" />
           </div>
           <p style={{ color: "var(--text-secondary)", fontSize: 13, marginTop: 10 }}>
-            Connect a storefront to populate verified bank response deadlines.
+            {copy.pendingTasksBody}
           </p>
         </section>
       </div>

@@ -5,8 +5,9 @@ import { DashboardLayout } from "./layouts/DashboardLayout";
 import { ExecutiveDashboardPage } from "./pages/ExecutiveDashboardPage";
 import { AuthPage } from "./pages/AuthPage";
 import { AuthProvider, useAuth } from "./context/AuthContext";
-import { TenantProvider } from "./context/TenantContext";
+import { TenantProvider, useTenant } from "./context/TenantContext";
 import { useAdminAccess } from "./hooks/useAdminAccess";
+import { useUiLang, TRANSLATIONS } from "./lib/i18n";
 import AdminDashboard from "./pages/AdminDashboard";
 import { AiFraudDetectionPage } from "./pages/protection/AiFraudDetectionPage";
 import { ChargebackDefensePage } from "./pages/protection/ChargebackDefensePage";
@@ -26,8 +27,21 @@ import { SupportCenterPage } from "./pages/system/SupportCenterPage";
 
 const AppContent: React.FC = () => {
   const { user, loading, configured } = useAuth();
+  const tenantContext = useTenant() as {
+    activeTenantId?: string | null;
+    currentTenantId?: string | null;
+    tenant?: { id?: string | null } | null;
+  };
+  const activeTenantId =
+    tenantContext.activeTenantId ??
+    tenantContext.currentTenantId ??
+    tenantContext.tenant?.id ??
+    "";
+
   const { canAccessAdmin } = useAdminAccess(user?.id);
   const [activeRoute, setActiveRoute] = useState<RouteId>("executive-dashboard");
+  const [uiLang] = useUiLang();
+  const t = TRANSLATIONS[uiLang];
 
   useEffect(() => {
     if (!canAccessAdmin && (activeRoute as string) === "admin") {
@@ -84,7 +98,13 @@ const AppContent: React.FC = () => {
       case "orders-transactions":
         return <OrdersTransactionsPage />;
       case "evidence-management":
-        return <EvidenceManagementPage />;
+        return activeTenantId ? (
+          <EvidenceManagementPage tenantId={activeTenantId} />
+        ) : (
+          <div className="p-6 text-sm text-slate-400">
+            {t.selectStoreEvidence}
+          </div>
+        );
       case "dispute-history":
         return <DisputeHistoryPage />;
       case "stores-integrations":
