@@ -1,31 +1,7 @@
-﻿import React, { useEffect, useState } from "react";
-import { supabase } from "../lib/supabase";
+﻿import React, { useState } from "react";
 import { useAuth } from "../context/AuthContext";
-import { StatusBadge } from "../components/StatusBadge";
 
 export const AuthPage: React.FC = () => {
-  const [connectedCount, setConnectedCount] = useState<number>(0);
-
-  useEffect(() => {
-    let active = true;
-    const refreshCount = async () => {
-      if (!supabase) return;
-      const { count } = await supabase
-        .from("store_connections")
-        .select("id", { count: "exact", head: true });
-      if (active) setConnectedCount(count ?? 0);
-    };
-    void refreshCount();
-    const onConnected = () => {
-      void refreshCount();
-    };
-    window.addEventListener("bonobuy:store-connected", onConnected);
-    return () => {
-      active = false;
-      window.removeEventListener("bonobuy:store-connected", onConnected);
-    };
-  }, []);
-
   const { configured, signIn, signUp } = useAuth();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
@@ -53,12 +29,9 @@ export const AuthPage: React.FC = () => {
     }
 
     if (mode === "signup") {
-      setMessage("Kont lan kreye. Verifye imèl ou si Supabase mande konfimasyon.");
+      setMessage("Account created. Check your email if Supabase requires confirmation.");
     }
   };
-
-  const fallbackLabel =
-    connectedCount > 0 ? `${connectedCount} Connected` : "Not Connected";
 
   return (
     <div
@@ -83,17 +56,11 @@ export const AuthPage: React.FC = () => {
           gap: 16,
         }}
       >
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <div>
-            <h1 style={{ margin: 0, fontSize: 20, fontWeight: 700 }}>BONOBUY AI</h1>
-            <p style={{ margin: "4px 0 0", fontSize: 12, color: "var(--text-secondary)" }}>
-              Zero-Trust Access Gateway
-            </p>
-          </div>
-          <StatusBadge
-            label={configured ? "Supabase Ready" : fallbackLabel}
-            tone={configured ? "success" : "warning"}
-          />
+        <div>
+          <h1 style={{ margin: 0, fontSize: 20, fontWeight: 700 }}>BONOBUY AI</h1>
+          <p style={{ margin: "4px 0 0", fontSize: 12, color: "var(--text-secondary)" }}>
+            Zero-Trust Access Gateway
+          </p>
         </div>
 
         <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -187,8 +154,8 @@ export const AuthPage: React.FC = () => {
           }}
         >
           {mode === "signin"
-            ? "Pa gen kont? Kreye yon kont"
-            : "Ou deja gen kont? Konekte w"}
+            ? "Don't have an account? Create one"
+            : "Already have an account? Sign in"}
         </button>
       </div>
     </div>
