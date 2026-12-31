@@ -16,20 +16,33 @@ export const AuthPage: React.FC = () => {
     setMessage(null);
     setSubmitting(true);
 
-    const result =
-      mode === "signin"
-        ? await signIn(email.trim(), password)
-        : await signUp(email.trim(), password);
+    const timeout = new Promise<{ error: string }>((resolve) =>
+      setTimeout(
+        () => resolve({ error: "Request timed out. Please check your connection and try again." }),
+        15000
+      )
+    );
 
-    setSubmitting(false);
+    try {
+      const authCall =
+        mode === "signin"
+          ? signIn(email.trim(), password)
+          : signUp(email.trim(), password);
 
-    if (result.error) {
-      setError(result.error);
-      return;
-    }
+      const result = await Promise.race([authCall, timeout]);
 
-    if (mode === "signup") {
-      setMessage("Account created. Check your email if Supabase requires confirmation.");
+      if (result?.error) {
+        setError(result.error);
+        return;
+      }
+
+      if (mode === "signup") {
+        setMessage("Account created. Check your email if Supabase requires confirmation.");
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Authentication failed.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -69,6 +82,7 @@ export const AuthPage: React.FC = () => {
             <input
               type="email"
               required
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="name@company.com"
@@ -89,6 +103,7 @@ export const AuthPage: React.FC = () => {
               type="password"
               required
               minLength={6}
+              autoComplete={mode === "signin" ? "current-password" : "new-password"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
