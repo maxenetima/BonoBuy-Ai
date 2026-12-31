@@ -6,7 +6,7 @@ import { ExecutiveDashboardPage } from "./pages/ExecutiveDashboardPage";
 import { AuthPage } from "./pages/AuthPage";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { TenantProvider } from "./context/TenantContext";
-import { supabase } from "./lib/supabase";
+import { useAdminAccess } from "./hooks/useAdminAccess";
 import AdminDashboard from "./pages/AdminDashboard";
 import { AiFraudDetectionPage } from "./pages/protection/AiFraudDetectionPage";
 import { ChargebackDefensePage } from "./pages/protection/ChargebackDefensePage";
@@ -24,45 +24,10 @@ import { NotificationsPage } from "./pages/system/NotificationsPage";
 import { SettingsSecurityPage } from "./pages/system/SettingsSecurityPage";
 import { SupportCenterPage } from "./pages/system/SupportCenterPage";
 
-const ADMIN_ROLES = new Set(["super_admin", "owner", "admin"]);
-
 const AppContent: React.FC = () => {
   const { user, loading, configured } = useAuth();
+  const { canAccessAdmin } = useAdminAccess(user?.id);
   const [activeRoute, setActiveRoute] = useState<RouteId>("executive-dashboard");
-  const [canAccessAdmin, setCanAccessAdmin] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-
-    const verifyAdminAccess = async () => {
-      if (!user?.id || !supabase) {
-        if (active) setCanAccessAdmin(false);
-        return;
-      }
-
-      const { data, error } = await supabase
-        .from("tenant_members")
-        .select("role")
-        .eq("user_id", user.id);
-
-      if (!active) return;
-
-      if (error || !data) {
-        setCanAccessAdmin(false);
-        return;
-      }
-
-      const allowed = data.some((row) =>
-        ADMIN_ROLES.has(String(row.role ?? "").toLowerCase())
-      );
-      setCanAccessAdmin(allowed);
-    };
-
-    verifyAdminAccess();
-    return () => {
-      active = false;
-    };
-  }, [user?.id]);
 
   useEffect(() => {
     if (!canAccessAdmin && (activeRoute as string) === "admin") {

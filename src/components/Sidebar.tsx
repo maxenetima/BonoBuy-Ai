@@ -205,14 +205,7 @@ export const Sidebar: React.FC<Props> = ({
         )}
       </nav>
 
-      <div
-        style={{
-          marginTop: "auto",
-          display: "flex",
-          flexDirection: "column",
-          gap: 10,
-        }}
-      >
+      <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 10 }}>
         {!collapsed && (
           <div
             style={{
@@ -227,7 +220,7 @@ export const Sidebar: React.FC<Props> = ({
               {user?.email ?? "Free-Tier Sandbox"}
             </div>
             <div style={{ color: "var(--text-secondary)", marginTop: 2 }}>
-              {user ? "Authenticated session" : "Phase 2 UI • No live billing"}
+              {user ? (onOpenAdmin ? "Super Admin session" : "Standard session") : "Phase 2 UI • No live billing"}
             </div>
           </div>
         )}
