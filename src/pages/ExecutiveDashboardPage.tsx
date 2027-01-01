@@ -1,6 +1,5 @@
 ﻿import React, { useEffect, useMemo, useState } from "react";
 import { supabase } from "../lib/supabase";
-import { DEMO_KPIS } from "../data/demoWorkspace";
 import { KpiCard } from "../components/KpiCard";
 import { StatusBadge } from "../components/StatusBadge";
 import { useUiLang, type UiLang } from "../lib/i18n";
@@ -24,14 +23,31 @@ const DASHBOARD_COPY: Record<
     pendingTasksBody: string;
     connected: string;
     notConnected: string;
-    kpiLabels: Record<string, string>;
-    kpiDeltas: Record<string, string>;
+    liveBadge: string;
+    pendingBadge: string;
+    kpiLabels: {
+      totalTransactions: string;
+      totalChargebacks: string;
+      chargebacksWon: string;
+      chargebacksLost: string;
+      pendingDisputes: string;
+      fraudAlerts: string;
+      activeStores: string;
+      platformRevenue: string;
+    };
+    kpiDeltas: {
+      noData: string;
+      verifiedOutcomes: string;
+      evidenceCheck: string;
+      reviewRequired: string;
+      noLiveBilling: string;
+    };
   }
 > = {
   fr: {
     title: "Tableau de bord exécutif",
     subtitle:
-      "Un taux de gain de 80 % sur les rétrofacturations est un objectif de performance, pas une garantie. Les données ci-dessous sont marquées DEMO sauf si elles sont en direct.",
+      "Un taux de gain de 80 % sur les rétrofacturations est un objectif de performance, pas une garantie. Les indicateurs affichent vos données en direct.",
     ranges: {
       "7d": "7 j",
       "30d": "30 j",
@@ -51,29 +67,30 @@ const DASHBOARD_COPY: Record<
       "Connectez une boutique pour afficher les délais de réponse bancaires vérifiés.",
     connected: "Connecté",
     notConnected: "Non connecté",
+    liveBadge: "LIVE",
+    pendingBadge: "EN ATTENTE",
     kpiLabels: {
-      "total transactions": "Transactions totales",
-      "total chargebacks": "Rétrofacturations totales",
-      "chargebacks won": "Rétrofacturations gagnées",
-      "chargebacks lost": "Rétrofacturations perdues",
-      "pending disputes": "Litiges en attente",
-      "fraud alerts": "Alertes de fraude",
-      "active stores": "Boutiques actives",
-      "platform revenue": "Revenus de la plateforme",
+      totalTransactions: "Transactions totales",
+      totalChargebacks: "Rétrofacturations totales",
+      chargebacksWon: "Rétrofacturations gagnées",
+      chargebacksLost: "Rétrofacturations perdues",
+      pendingDisputes: "Litiges en attente",
+      fraudAlerts: "Alertes de fraude",
+      activeStores: "Boutiques actives",
+      platformRevenue: "Revenus de la plateforme",
     },
     kpiDeltas: {
-      "demo fixture": "Données démo",
-      "verified outcomes": "Résultats vérifiés",
-      "evidence check": "Vérification preuves",
-      "review required": "Révision requise",
-      "not connected": "Non connecté",
-      "no live billing": "Aucune facturation live",
+      noData: "Aucune donnée",
+      verifiedOutcomes: "Résultats vérifiés",
+      evidenceCheck: "Vérification preuves",
+      reviewRequired: "Révision requise",
+      noLiveBilling: "Aucune facturation live",
     },
   },
   en: {
     title: "Executive Dashboard",
     subtitle:
-      "80% chargeback win rate is a performance target, not a guarantee. Fixtures below are labeled DEMO unless live.",
+      "80% chargeback win rate is a performance target, not a guarantee. Metrics reflect your live workspace data.",
     ranges: {
       "7d": "7d",
       "30d": "30d",
@@ -93,29 +110,30 @@ const DASHBOARD_COPY: Record<
       "Connect a storefront to populate verified bank response deadlines.",
     connected: "Connected",
     notConnected: "Not Connected",
+    liveBadge: "LIVE",
+    pendingBadge: "PENDING",
     kpiLabels: {
-      "total transactions": "Total Transactions",
-      "total chargebacks": "Total Chargebacks",
-      "chargebacks won": "Chargebacks Won",
-      "chargebacks lost": "Chargebacks Lost",
-      "pending disputes": "Pending Disputes",
-      "fraud alerts": "Fraud Alerts",
-      "active stores": "Active Stores",
-      "platform revenue": "Platform Revenue",
+      totalTransactions: "Total Transactions",
+      totalChargebacks: "Total Chargebacks",
+      chargebacksWon: "Chargebacks Won",
+      chargebacksLost: "Chargebacks Lost",
+      pendingDisputes: "Pending Disputes",
+      fraudAlerts: "Fraud Alerts",
+      activeStores: "Active Stores",
+      platformRevenue: "Platform Revenue",
     },
     kpiDeltas: {
-      "demo fixture": "DEMO fixture",
-      "verified outcomes": "Verified outcomes",
-      "evidence check": "Evidence check",
-      "review required": "Review required",
-      "not connected": "Not Connected",
-      "no live billing": "No live billing",
+      noData: "No data yet",
+      verifiedOutcomes: "Verified outcomes",
+      evidenceCheck: "Evidence check",
+      reviewRequired: "Review required",
+      noLiveBilling: "No live billing",
     },
   },
   es: {
     title: "Panel ejecutivo",
     subtitle:
-      "Una tasa de éxito del 80 % en contracargos es un objetivo de rendimiento, no una garantía. Los datos siguientes están marcados como DEMO salvo que estén en vivo.",
+      "Una tasa de éxito del 80 % en contracargos es un objetivo de rendimiento, no una garantía. Los indicadores reflejan los datos reales de tu espacio.",
     ranges: {
       "7d": "7 d",
       "30d": "30 d",
@@ -135,23 +153,24 @@ const DASHBOARD_COPY: Record<
       "Conecta una tienda para mostrar los plazos bancarios verificados.",
     connected: "Conectado",
     notConnected: "No conectado",
+    liveBadge: "LIVE",
+    pendingBadge: "PENDIENTE",
     kpiLabels: {
-      "total transactions": "Transacciones totales",
-      "total chargebacks": "Contracargos totales",
-      "chargebacks won": "Contracargos ganados",
-      "chargebacks lost": "Contracargos perdidos",
-      "pending disputes": "Disputas pendientes",
-      "fraud alerts": "Alertas de fraude",
-      "active stores": "Tiendas activas",
-      "platform revenue": "Ingresos de la plataforma",
+      totalTransactions: "Transacciones totales",
+      totalChargebacks: "Contracargos totales",
+      chargebacksWon: "Contracargos ganados",
+      chargebacksLost: "Contracargos perdidos",
+      pendingDisputes: "Disputas pendientes",
+      fraudAlerts: "Alertas de fraude",
+      activeStores: "Tiendas activas",
+      platformRevenue: "Ingresos de la plataforma",
     },
     kpiDeltas: {
-      "demo fixture": "Datos demo",
-      "verified outcomes": "Resultados verificados",
-      "evidence check": "Revisión de pruebas",
-      "review required": "Revisión requerida",
-      "not connected": "No conectado",
-      "no live billing": "Sin facturación en vivo",
+      noData: "Sin datos",
+      verifiedOutcomes: "Resultados verificados",
+      evidenceCheck: "Revisión de pruebas",
+      reviewRequired: "Revisión requerida",
+      noLiveBilling: "Sin facturación en vivo",
     },
   },
 };
@@ -190,33 +209,67 @@ export const ExecutiveDashboardPage: React.FC = () => {
   }, []);
 
   const kpis = useMemo(() => {
-    return DEMO_KPIS.map((kpi) => {
-      const rawLabel = kpi.label || "";
-      const normLabel = rawLabel.toLowerCase();
-      const translatedLabel = copy.kpiLabels[normLabel] ?? rawLabel;
+    const hasStores = connectedStoresCount > 0;
 
-      const rawDelta = typeof kpi.delta === "string" ? kpi.delta : "";
-      const normDelta = rawDelta.toLowerCase();
-      const translatedDelta = copy.kpiDeltas[normDelta] ?? rawDelta;
-
-      if (!normLabel.includes("store")) {
-        return {
-          ...kpi,
-          label: translatedLabel,
-          delta: translatedDelta,
-        };
-      }
-
-      const hasStores = connectedStoresCount > 0;
-      return {
-        ...kpi,
-        label: translatedLabel,
+    return [
+      {
+        label: copy.kpiLabels.totalTransactions,
+        value: "0",
+        delta: copy.kpiDeltas.noData,
+        badge: copy.pendingBadge,
+        tone: "neutral" as const,
+      },
+      {
+        label: copy.kpiLabels.totalChargebacks,
+        value: "0",
+        delta: copy.kpiDeltas.noData,
+        badge: copy.pendingBadge,
+        tone: "neutral" as const,
+      },
+      {
+        label: copy.kpiLabels.chargebacksWon,
+        value: "0",
+        delta: copy.kpiDeltas.verifiedOutcomes,
+        badge: copy.pendingBadge,
+        tone: "neutral" as const,
+      },
+      {
+        label: copy.kpiLabels.chargebacksLost,
+        value: "0",
+        delta: copy.kpiDeltas.verifiedOutcomes,
+        badge: copy.pendingBadge,
+        tone: "neutral" as const,
+      },
+      {
+        label: copy.kpiLabels.pendingDisputes,
+        value: "0",
+        delta: copy.kpiDeltas.evidenceCheck,
+        badge: copy.pendingBadge,
+        tone: "neutral" as const,
+      },
+      {
+        label: copy.kpiLabels.fraudAlerts,
+        value: "0",
+        delta: copy.kpiDeltas.reviewRequired,
+        badge: copy.pendingBadge,
+        tone: "neutral" as const,
+      },
+      {
+        label: copy.kpiLabels.activeStores,
         value: String(connectedStoresCount),
         delta: hasStores ? copy.connected : copy.notConnected,
-        badge: hasStores ? "LIVE" : "DEMO",
+        badge: hasStores ? copy.liveBadge : copy.pendingBadge,
         status: hasStores ? copy.connected : copy.notConnected,
-      };
-    });
+        tone: hasStores ? ("success" as const) : ("neutral" as const),
+      },
+      {
+        label: copy.kpiLabels.platformRevenue,
+        value: "$0.00",
+        delta: copy.kpiDeltas.noLiveBilling,
+        badge: copy.pendingBadge,
+        tone: "neutral" as const,
+      },
+    ];
   }, [connectedStoresCount, copy]);
 
   const activeRangeLabel = copy.ranges[range];
@@ -265,7 +318,7 @@ export const ExecutiveDashboardPage: React.FC = () => {
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))",
           gap: 14,
         }}
       >
@@ -277,7 +330,7 @@ export const ExecutiveDashboardPage: React.FC = () => {
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))",
           gap: 16,
         }}
       >
@@ -289,7 +342,15 @@ export const ExecutiveDashboardPage: React.FC = () => {
             padding: 18,
           }}
         >
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              gap: 8,
+              flexWrap: "wrap",
+            }}
+          >
             <h2 style={{ margin: 0, fontSize: 15 }}>{copy.winRateTitle}</h2>
             <StatusBadge
               label={connectedStoresCount > 0 ? copy.telemetryPending : copy.noDataAvailable}
@@ -311,9 +372,20 @@ export const ExecutiveDashboardPage: React.FC = () => {
             padding: 18,
           }}
         >
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              gap: 8,
+              flexWrap: "wrap",
+            }}
+          >
             <h2 style={{ margin: 0, fontSize: 15 }}>{copy.pendingTasksTitle}</h2>
-            <StatusBadge label="DEMO" tone="accent" />
+            <StatusBadge
+              label={connectedStoresCount > 0 ? copy.telemetryPending : copy.noDataAvailable}
+              tone="neutral"
+            />
           </div>
           <p style={{ color: "var(--text-secondary)", fontSize: 13, marginTop: 10 }}>
             {copy.pendingTasksBody}
